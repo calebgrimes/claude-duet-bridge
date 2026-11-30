@@ -4,6 +4,9 @@ import type { Env } from "./index";
 import type { JobStatus, Mailbox } from "./mailbox";
 import { INSTRUCTIONS, SERVER_INFO, STATUSES, SUPPORTED_VERSIONS, tools } from "./catalog";
 
+// The repeat guard's key, from Duet's optional request_id.
+const rid = (args: Record<string, unknown>) => str(args, "request_id", false).slice(0, 100);
+
 function wait(args: Record<string, unknown>): number {
   const v = args.wait_seconds;
   if (v === undefined) return 0;
@@ -49,9 +52,9 @@ async function callTool(env: Env, name: string, args: Record<string, unknown>) {
     case "send_job": {
       const workspace = str(args, "workspace", false) || workspaces[0];
       if (!workspaces.includes(workspace)) throw new ToolError(`Unknown workspace '${workspace}'. Use one of: ${workspaces.join(", ")}.`);
-      const job = await box.addJob(str(args, "title"), str(args, "instructions"), workspace);
+      const job = await box.addJob(str(args, "title"), str(args, "instructions"), workspace, rid(args));
       const status = await box.status();
-      return text({ id: job.id, status: job.status, workspace, last_mac_checkin: status.last_mac_checkin });
+      return text({ id: job.id, status: job.status, workspace, repeat: job.repeat, last_mac_checkin: status.last_mac_checkin });
     }
     case "get_job": {
       const job = await box.getJob(str(args, "id"));
@@ -90,9 +93,9 @@ async function callTool(env: Env, name: string, args: Record<string, unknown>) {
       const mode = str(args, "mode", false) || "read";
       if (mode !== "read" && mode !== "work") throw new ToolError("'mode' must be read or work.");
       const ms = wait(args);
-      const { session } = await box.startHeadless(str(args, "name"), workspace, mode, str(args, "message"));
+      const { session, repeat } = await box.startHeadless(str(args, "name"), workspace, mode, str(args, "message"), rid(args));
       const replies = ms ? await box.waitForDuet(session.id, ms, true, 20) : [];
-      return text({ session: view(session), replies, note: replies.length ? undefined : "The Mac will answer in its next turn. Call read_messages with this session_id." });
+      return text({ session: view(session), repeat, replies, note: replies.length ? undefined : "The Mac will answer in its next turn. Call read_messages with this session_id." });
     }
     case "send_message": {
       const id = str(args, "session_id");
@@ -100,13 +103,13 @@ async function callTool(env: Env, name: string, args: Record<string, unknown>) {
       if (!s) throw new ToolError("No session has that id. Call list_sessions.");
       if (s.status === "ended") throw new ToolError("That session has ended. Start a new one with start_session.");
       const ms = wait(args);
-      const m = await box.sendToCode(id, str(args, "text"));
+      const m = await box.sendToCode(id, str(args, "text"), rid(args));
       const replies = ms ? await box.waitForDuet(id, ms, true, 20) : [];
       const live = s.kind === "live" ? (await box.listSessions(false, 50)).find((r) => r.id === id)?.connected : null;
       const note = replies.length ? undefined
         : live === false ? "The window is not connected right now. It gets the message when it reconnects."
         : "No answer yet. Call read_messages with this session_id.";
-      return text({ sent: m.id, replies, note });
+      return text({ sent: m.id, repeat: m.repeat, replies, note });
     }
     case "read_messages": {
       const id = str(args, "session_id", false) || null;

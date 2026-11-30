@@ -13,9 +13,13 @@ export const INSTRUCTIONS = `Duet Bridge connects you to Claude Code on the user
 - open_on_mac shows a headless session in a terminal window on the Mac, so the user can take over by hand. end_session closes a session you no longer need.
 - Nothing Claude Code does sends email or messages for the user. It stages drafts for the user to review.
 - bridge_status shows when the Mac last checked in. If that is more than 2 minutes ago, the Mac is probably asleep or offline, so tell the user the work will wait.
-- send_job, get_job, list_jobs and cancel_job are the older one-shot path. Prefer sessions.`;
+- send_job, get_job, list_jobs and cancel_job are the older one-shot path. Prefer sessions.
+- Give each start_session, send_message and send_job call a new request_id. If you send the same call again after an error or a dropped connection, use the same request_id, so the Mac does not run the task twice.`;
 
 export const STATUSES = ["queued", "running", "done", "failed", "cancelled"];
+
+const REQUEST_ID =
+  "Optional. A new random id for this call. If you send the same call again, use the same request_id: the bridge returns the first result and does not queue the task twice.";
 
 export function tools(workspaces: string[]) {
   return [
@@ -30,6 +34,7 @@ export function tools(workspaces: string[]) {
           title: { type: "string", description: "A short name for the job, for example 'Summarize this week's meeting notes'." },
           instructions: { type: "string", description: "The full brief: what to find or draft, and what the answer should look like." },
           workspace: { type: "string", enum: workspaces, default: workspaces[0], description: "Which project folder on the Mac the job runs in." },
+          request_id: { type: "string", maxLength: 100, description: REQUEST_ID },
         },
         required: ["title", "instructions"],
         additionalProperties: false,
@@ -141,6 +146,7 @@ export function tools(workspaces: string[]) {
             description: "read: look things up and answer in text. work: may also edit files and run commands, with the user's own Claude Code safety rules on. Use work only when the user asked for changes.",
           },
           wait_seconds: { type: "integer", minimum: 0, maximum: 45, default: 0, description: "Hold the call this long for the first answer." },
+          request_id: { type: "string", maxLength: 100, description: REQUEST_ID },
         },
         required: ["name", "message"],
         additionalProperties: false,
@@ -158,6 +164,7 @@ export function tools(workspaces: string[]) {
           session_id: { type: "string", description: "The id from list_sessions or start_session." },
           text: { type: "string", description: "The message." },
           wait_seconds: { type: "integer", minimum: 0, maximum: 45, default: 0 },
+          request_id: { type: "string", maxLength: 100, description: REQUEST_ID },
         },
         required: ["session_id", "text"],
         additionalProperties: false,
