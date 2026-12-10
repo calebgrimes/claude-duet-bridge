@@ -129,6 +129,8 @@ On Windows the runner reads `windows\config.toml`, so its OFF switch lives in `w
 
 ## Tests
 
+Python runner: `python3 -m unittest discover -s mac/tests` (from the repo root).
+
 ```
 cd worker
 npm install
