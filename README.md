@@ -65,6 +65,8 @@ Duet can read your email, and a crafted email can try to make Duet send work to 
 | You see each job before it goes. | Set `start_session`, `send_message` and `open_on_mac` to **Needs approval** in claude.ai |
 | One switch stops all new work. | `touch mac/duet-bridge.OFF` |
 
+For a stricter setup when Duet reads email, set `allow_work_mode = false` and `allow_open_on_mac = false` at the top of `mac/config.toml` or `windows/config.toml`, then restart the runner. Work-mode turns return a refusal to Duet; the runner logs and skips window requests. Both settings default to `true`, including when omitted.
+
 The deny rules for `work` mode are a guard, not a wall: a `work` session has a real shell. Test the limits on your own Mac with canary requests (for example, ask a `read` session to run `touch /tmp/canary`, then check that the file does not exist).
 
 ## Set it up (one time)

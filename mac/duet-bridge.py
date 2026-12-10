@@ -415,6 +415,8 @@ def run_bg_turn(claude_id: str, name: str, flags: list[str], prompt: str, cwd: P
 
 def run_turn(session: dict, messages: list[dict]) -> tuple[bool, str, bool]:
     """One turn of a headless session. Returns (ok, reply, started)."""
+    if session["mode"] == "work" and not CFG.get("allow_work_mode", True):
+        return False, "Work mode is disabled (allow_work_mode = false in config.toml).", conversation_exists(session["claude_id"])
     cwd = workspace_dir(session["workspace"])
     if cwd is None:
         return False, f"The Mac has no folder for workspace '{session['workspace']}'.", False
@@ -450,6 +452,9 @@ def do_turn(turn: dict) -> None:
 # ---- commands ----
 
 def open_on_mac(session: dict) -> None:
+    if not CFG.get("allow_open_on_mac", True):
+        log(f"open_on_mac {session['id']}: disabled by allow_open_on_mac; skipped")
+        return
     cwd = workspace_dir(session["workspace"])
     if cwd is None or not session.get("claude_id"):
         log(f"open_on_mac {session['id']}: no folder or no conversation; skipped")
