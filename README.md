@@ -127,6 +127,8 @@ The Worker and the channel are the same on both platforms; only the launchers di
 
 On Windows the runner reads `windows\config.toml`, so its OFF switch lives in `windows\` too. `duet-bridge.py` is shared by both platforms; it stays in `mac/` so existing installs keep working.
 
+The runner uses `DUET_BRIDGE_TOKEN` when set, else the token file. Keep it in a secret manager and start the runner's `serve` command through a wrapper such as `op run` or `pass-cli run`. The variable is removed from child environments and session settings. Installed services need their own wrapper configuration to use it. Live `duet-code` windows still use the token file.
+
 ## Tests
 
 Python runner: `python3 -m unittest discover -s mac/tests` (from the repo root).
