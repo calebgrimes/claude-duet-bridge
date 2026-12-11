@@ -50,6 +50,8 @@ CONFIG_FILE = Path(os.environ.get("DUET_BRIDGE_CONFIG") or DEFAULT_CONFIG).expan
 CFG = tomllib.loads(CONFIG_FILE.read_text()) if CONFIG_FILE.exists() else {}
 URL = (os.environ.get("DUET_BRIDGE_URL") or CFG.get("url", "")).rstrip("/")
 TOKEN_FILE = Path(os.environ.get("DUET_BRIDGE_TOKEN_FILE") or CFG.get("token_file", "~/.duet-bridge-token")).expanduser()
+# Keep the runner's token out of every child process, including Claude Code.
+ENV_TOKEN = os.environ.pop("DUET_BRIDGE_TOKEN", None)
 OFF_FILE = CONFIG_FILE.parent / "duet-bridge.OFF"
 DEFAULT_LOG = "~/AppData/Local/duet-bridge/duet-bridge.log" if IS_WINDOWS else "~/Library/Logs/duet-bridge.log"
 LOG = Path(CFG.get("log_file") or DEFAULT_LOG).expanduser()
@@ -73,6 +75,7 @@ BG_MAP = CONFIG_FILE.parent / "duet-bg-sessions.json"
 # A background session does not inherit the runner's environment, so these also go in --settings "env".
 # Without it, the claude.ai connectors (Gmail and the rest) load in background sessions.
 RUN_ENV = {**CFG.get("job_env", {}), "ENABLE_CLAUDEAI_MCP_SERVERS": "false"}
+RUN_ENV.pop("DUET_BRIDGE_TOKEN", None)
 # A background session saves its options, including this path, so it must outlive the turn.
 MCP_FILE = CONFIG_FILE.parent / "duet-mcp-readonly.json"
 BG_POLL_SECS = 5
@@ -106,6 +109,8 @@ def log(msg: str) -> None:
 
 
 def token() -> str:
+    if ENV_TOKEN and ENV_TOKEN.strip():
+        return ENV_TOKEN.strip()
     if not TOKEN_FILE.exists():
         sys.exit(f"No bridge token at {TOKEN_FILE}. Run worker/setup.sh first.")
     return TOKEN_FILE.read_text().strip()
