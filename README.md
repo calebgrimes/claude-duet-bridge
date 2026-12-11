@@ -145,6 +145,8 @@ node test/channel.mjs       # 13 checks of the channel, played as Claude Code (f
 node test/stop-hook.mjs     # 6 checks of the Stop hook (no Worker needed)
 ```
 
+CI runs these checks on each pull request.
+
 `npm run check` type-checks the code. Each `npm test` run ends with a 15-minute sign-in lock, so restart `npm run dev` before the next run.
 
 ## Directory listing (Glama)
