@@ -116,6 +116,10 @@ export class Mailbox extends DurableObject {
         id TEXT PRIMARY KEY, session_id TEXT, dir TEXT NOT NULL, body TEXT NOT NULL,
         created_at TEXT NOT NULL, taken_at TEXT, read_at TEXT);
       CREATE INDEX IF NOT EXISTS messages_open ON messages (dir, session_id, taken_at, read_at);
+      -- Each Mac poll looks for open or unread messages by direction. Without these, it reads every message kept
+      -- for 30 days (2026-12-16: 90% of the free 5M rows_read a day). test/read-plan.mjs checks the plan.
+      CREATE INDEX IF NOT EXISTS messages_to_code ON messages (dir, taken_at, created_at);
+      CREATE INDEX IF NOT EXISTS messages_to_duet ON messages (dir, read_at, created_at);
       CREATE TABLE IF NOT EXISTS commands (
         id TEXT PRIMARY KEY, kind TEXT NOT NULL, session_id TEXT NOT NULL,
         created_at TEXT NOT NULL, taken_at TEXT);
