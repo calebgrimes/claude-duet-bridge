@@ -179,6 +179,10 @@ The Worker is its own OAuth server, with dynamic client registration and PKCE. c
 - `windows/setup.ps1`: the Windows counterpart of `worker/setup.sh`
 - `windows/config.example.toml`: the runner settings (Windows)
 
+## Duet Bridge Lite
+
+Want a read-only version? [`lite/`](lite/README.md) holds Duet Bridge Lite. Duet starts background Claude Code sessions on your Mac. They can read and draft, and nothing more: no edits, no shell, no work mode. Lite has its own Worker and runner, so it can run beside the full bridge. It also has an optional iPhone text relay. See [lite/README.md](lite/README.md).
+
 ## License
 
 MIT. See `LICENSE`.
