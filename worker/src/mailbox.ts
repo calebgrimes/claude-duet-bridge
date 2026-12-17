@@ -134,10 +134,16 @@ export class Mailbox extends DurableObject {
 
   // The Mac asks for work every poll_secs. Without the indexes above and this trim, every ask read every old row
   // (2026-11-05: 90% of the free 5M rows_read a day). Finished rows older than KEEP_MS go; open or unread rows stay.
+  // Cloudflare restarts the mailbox between most polls, so the last prune time lives in meta, not only in memory.
+  // With memory alone, every poll pruned and read every kept row (about 1,100 rows a poll on a busy mailbox).
   private lastPrune = 0;
   private prune(): void {
     if (Date.now() - this.lastPrune < PRUNE_EVERY_MS) return;
+    const saved = this.sql.exec("SELECT value FROM meta WHERE key='pruned'").toArray()[0];
+    this.lastPrune = saved ? Number(saved.value) : 0;
+    if (Date.now() - this.lastPrune < PRUNE_EVERY_MS) return;
     this.lastPrune = Date.now();
+    this.sql.exec("INSERT OR REPLACE INTO meta (key,value) VALUES ('pruned',?)", String(this.lastPrune));
     const cutoff = new Date(Date.now() - KEEP_MS).toISOString();
     this.sql.exec("DELETE FROM jobs WHERE status IN ('done','failed','cancelled') AND created_at < ?", cutoff);
     this.sql.exec("DELETE FROM reports WHERE read_at IS NOT NULL AND created_at < ?", cutoff);
