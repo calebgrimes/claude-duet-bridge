@@ -11,3 +11,7 @@ mac/OFF
 windows/config.toml
 windows/duet-bridge.OFF
 windows/OFF
+lite/mac/config.toml
+lite/mac/duet-bridge-lite.OFF
+lite/mac/duet-lite-bg-sessions.json
+lite/mac/duet-lite-mcp-readonly.json
