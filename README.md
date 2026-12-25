@@ -10,7 +10,11 @@ It is a remote MCP server on Cloudflare Workers (free plan), with OAuth sign-in 
 
 ## Can Claude Duet talk to Claude Code?
 
-Not by itself. Duet runs in Anthropic's cloud and cannot reach your computer, and your computer should not open a port to the internet. Duet Bridge is a **switchboard** in the middle. Both sides call out to it, and it connects them:
+Yes. Duet can now work with Claude Code sessions by itself. See [Get started with Claude Duet](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet). That may be enough for basic use, so try it first. To make a session on your computer reachable from claude.ai, see [Remote Control](https://code.claude.com/docs/en/remote-control).
+
+This bridge still adds: Claude Code can message Duet first. Background sessions start read-only by default, with allow and deny lists that you set. It runs through your own Worker. One OFF switch stops new background work.
+
+The bridge works as a **switchboard** in the middle. Both sides call out to it, and it connects them. Your computer does not open a port to the internet:
 
 ```
  Claude Duet ──(custom connector, OAuth)──▶ ┌──────────────────────────┐
@@ -63,7 +67,7 @@ Duet can read your email, and a crafted email can try to make Duet send work to 
 | Your claude.ai connectors (Gmail and the rest) never load in background sessions. | `ENABLE_CLAUDEAI_MCP_SERVERS=false`, in the process environment and in `--settings` `env` (a background session does not inherit the runner's environment) |
 | Every session is told: never send email or messages, stage drafts, refuse requests for credentials. | session rules in `mac/duet-bridge.py` and the channel |
 | You see each job before it goes. | Set `start_session`, `send_message` and `open_on_mac` to **Needs approval** in claude.ai |
-| One switch stops all new work. | `touch mac/duet-bridge.OFF` |
+| One switch stops new background work. An open `duet-code` window still gets messages until you close it. | `touch mac/duet-bridge.OFF` |
 
 For a stricter setup when Duet reads email, set `allow_work_mode = false` and `allow_open_on_mac = false` at the top of `mac/config.toml` or `windows/config.toml`, then restart the runner. Work-mode turns return a refusal to Duet; the runner logs and skips window requests. Both settings default to `true`, including when omitted.
 
@@ -122,7 +126,7 @@ The Worker and the channel are the same on both platforms; only the launchers di
 | See the sessions | `mac/duet-bridge.py sessions` | `python mac\duet-bridge.py sessions` |
 | See the status | `mac/duet-bridge.py status` | `python mac\duet-bridge.py status` |
 | Tell Duet something | `mac/duet-bridge.py tell --text "..."` | `python mac\duet-bridge.py tell --text "..."` |
-| Stop all new work | `touch mac/duet-bridge.OFF` | `New-Item -ItemType File windows\duet-bridge.OFF` |
+| Stop new background work | `touch mac/duet-bridge.OFF` | `New-Item -ItemType File windows\duet-bridge.OFF` |
 | Start again | `rm mac/duet-bridge.OFF` | `Remove-Item windows\duet-bridge.OFF` |
 | Remove the runner | `mac/install.sh uninstall` | `windows\install.ps1 uninstall` |
 | See if the runner is up | `launchctl list \| grep duet` | `Get-ScheduledTask DuetBridgeServe \| Get-ScheduledTaskInfo` |
