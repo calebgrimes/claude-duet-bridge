@@ -10,7 +10,11 @@ It is a remote MCP server on Cloudflare Workers (free plan), with OAuth sign-in 
 
 ## Can Claude Duet talk to Claude Code?
 
-Not by itself. Duet runs in Anthropic's cloud and cannot reach your computer, and your computer should not open a port to the internet. Duet Bridge is a **switchboard** in the middle. Both sides call out to it, and it connects them:
+Yes. Duet can now work with Claude Code sessions by itself. See [Get started with Claude Duet](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet). That may be enough for basic use, so try it first. To make a session on your computer reachable from claude.ai, see [Remote Control](https://code.claude.com/docs/en/remote-control).
+
+This bridge still adds: Claude Code can message Duet first. Background sessions start read-only, with allow and deny lists that you set. It runs through your own Worker. One OFF switch stops all new work.
+
+The bridge works as a **switchboard** in the middle. Both sides call out to it, and it connects them. Your computer does not open a port to the internet:
 
 ```
  Claude Duet ──(custom connector, OAuth)──▶ ┌──────────────────────────┐
