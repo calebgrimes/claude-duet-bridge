@@ -1,21 +1,22 @@
-# Security Policy
+# Security
 
-## Supported Versions
+## Supported versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Only the latest release gets fixes. Update before you report a problem.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Report a problem
 
-## Reporting a Vulnerability
+Please do not put the details in a public issue. [Open an issue](../../issues/new) that says only that you found a security problem and which part it is in (`worker/`, `lite/`, `channel/`, `mac/` or `windows/`). The maintainer then opens a private line to you. Never send your real token, passphrase or Worker URL.
 
-Use this section to tell people how to report a vulnerability.
+## What to protect
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+- **The passphrase** signs a connector in. A person who has it, and your Worker URL, can send work to Claude Code on your computer.
+- **The bridge token** lets a runner read and answer your sessions. The full bridge and Lite each have their own Worker, token and passphrase.
+- **`PHONE_TOKEN`** (Lite, optional, deprecated) opens `/phone/text`. That door takes text that other people wrote. If you do not use it, do not set the token. The door then stays shut.
+- **`leave_note`** (Lite) lets any signed-in connector put a note in Duet's inbox.
+
+## Limits by design
+
+- Lite sessions are read-only: `dontAsk`, a strict MCP list, and a deny list. A read-only session is only as safe as the MCP servers that you add.
+- `work` mode in the full bridge has a real shell. Its deny rules are a guard, not a wall. Turn it off with `allow_work_mode = false`.
+- The OFF file stops new background work. It does not close an open `duet-code` window.

@@ -3,7 +3,7 @@
 // so keep this file free of imports and of TypeScript-only runtime syntax.
 
 export const SUPPORTED_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
-export const SERVER_INFO = { name: "duet-bridge", title: "Duet Bridge", version: "2.0.0" };
+export const SERVER_INFO = { name: "duet-bridge", title: "Duet Bridge", version: "2.3.0" };
 
 export const INSTRUCTIONS = `Duet Bridge connects you to Claude Code on the user's Mac. You talk to Claude Code in sessions.
 - list_sessions shows every session. A "live" session is a Code window the user has open; connected=true means it hears you within seconds. A "headless" session is a background conversation the Mac runs for you.
@@ -27,7 +27,7 @@ export function tools(workspaces: string[]) {
       name: "send_job",
       title: "Send a job to Claude Code",
       description:
-        "Queue a read-only job for Claude Code on the user's Mac. Write the instructions as a complete brief: Claude Code sees only this text. Returns a job id. The Mac picks jobs up within seconds while it is awake.",
+        "Deprecated, use start_session. Queue a read-only job for Claude Code on the user's Mac. Write the instructions as a complete brief: Claude Code sees only this text. Returns a job id. The Mac picks jobs up within seconds while it is awake.",
       inputSchema: {
         type: "object",
         properties: {
@@ -44,7 +44,7 @@ export function tools(workspaces: string[]) {
     {
       name: "get_job",
       title: "Read a job",
-      description: "Read one job: its status and, when it is done, Claude Code's full answer.",
+      description: "Deprecated, use start_session. Read one job: its status and, when it is done, Claude Code's full answer.",
       inputSchema: {
         type: "object",
         properties: { id: { type: "string", description: "The job id from send_job or list_jobs." } },
@@ -56,7 +56,7 @@ export function tools(workspaces: string[]) {
     {
       name: "list_jobs",
       title: "List jobs",
-      description: "List recent jobs, newest first, without their full answers.",
+      description: "Deprecated, use start_session. List recent jobs, newest first, without their full answers.",
       inputSchema: {
         type: "object",
         properties: {
@@ -70,7 +70,7 @@ export function tools(workspaces: string[]) {
     {
       name: "cancel_job",
       title: "Cancel a job",
-      description: "Cancel a job that is still queued. A job that already started cannot be cancelled.",
+      description: "Deprecated, use start_session. Cancel a job that is still queued. A job that already started cannot be cancelled.",
       inputSchema: {
         type: "object",
         properties: { id: { type: "string" } },

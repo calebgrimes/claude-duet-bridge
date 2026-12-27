@@ -37,7 +37,9 @@ Lite has no code path for any mode but read. This is on purpose.
 
 The deny list is only as strong as the MCP servers you add. Add a server only if every tool on it is read-only.
 
-## Optional: the phone text relay
+## Optional: the phone text relay (deprecated)
+
+**Do not set this up on a new install.** It has no replacement, and a later major version removes it. If you already use it, it still works.
 
 Lite can also list incoming texts that wait for a reply. This part is optional. If you skip it, the `/phone/text` door stays shut, and `texts_to_answer` and `mark_texts_handled` return an empty list.
 
@@ -118,3 +120,7 @@ CI runs these checks on each pull request.
 - `mac/config.example.toml`: runner settings
 - `mac/install.sh` and `mac/com.duet-bridge-lite.serve.plist.template`: the launchd job
 - `mac/tests/`: runner tests
+
+## If Duet says that Claude Code is not on this Mac's PATH
+
+`install.sh` saves the folder of the `claude` command when you run it. If an update moves the command, run `lite/mac/install.sh` again.

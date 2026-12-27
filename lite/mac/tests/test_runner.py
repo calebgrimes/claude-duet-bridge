@@ -33,6 +33,21 @@ class LiteRunnerTests(RunnerTestCase):
         self.assertEqual(settings, {"env": runner.RUN_ENV})
         self.assertNotIn("DUET_LITE_TOKEN", runner.RUN_ENV)
 
+    def test_full_bridge_token_never_reaches_children(self):
+        runner = self.load_runner('[job_env]\nDUET_BRIDGE_TOKEN = "full"\n', env={"DUET_BRIDGE_TOKEN": "full"})
+        self.assertNotIn("DUET_BRIDGE_TOKEN", os.environ)
+        self.assertNotIn("DUET_BRIDGE_TOKEN", runner.RUN_ENV)
+
+    def test_missing_claude_gives_a_clear_reply(self):
+        runner = self.load_runner()
+        for filename, clear in (("claude", True), ("/some/other/file", False)):
+            error = FileNotFoundError(2, "No such file or directory", filename)
+            with mock.patch.object(runner, "run_turn", side_effect=error), mock.patch.object(runner, "call") as call:
+                runner.do_turn({"session": self.session, "messages": self.messages})
+            sent = call.call_args.args[2]
+            self.assertFalse(sent["ok"])
+            self.assertEqual("lite/mac/install.sh" in sent["reply"], clear)
+
     def test_missing_token_exits_with_setup_message(self):
         runner = self.load_runner(env={"DUET_LITE_TOKEN_FILE": str(self.token_file)})
         self.token_file.unlink()

@@ -37,6 +37,7 @@ URL = (os.environ.get("DUET_LITE_URL") or CFG.get("url", "")).rstrip("/")
 TOKEN_FILE = Path(os.environ.get("DUET_LITE_TOKEN_FILE") or CFG.get("token_file", "~/.duet-bridge-lite-token")).expanduser()
 # Keep the runner's token out of every child process, including Claude Code.
 ENV_TOKEN = os.environ.pop("DUET_LITE_TOKEN", None)
+os.environ.pop("DUET_BRIDGE_TOKEN", None)  # the full bridge's token, if both run here
 OFF_FILE = CONFIG_FILE.parent / "duet-bridge-lite.OFF"
 LOG = Path(CFG.get("log_file") or "~/Library/Logs/duet-bridge-lite.log").expanduser()
 # Tests point these at stand-ins.
@@ -57,6 +58,7 @@ BG_MAP = CONFIG_FILE.parent / "duet-lite-bg-sessions.json"
 # Without it, the claude.ai connectors (Gmail and the rest) load in Duet sessions.
 RUN_ENV = {**CFG.get("job_env", {}), "ENABLE_CLAUDEAI_MCP_SERVERS": "false"}
 RUN_ENV.pop("DUET_LITE_TOKEN", None)
+RUN_ENV.pop("DUET_BRIDGE_TOKEN", None)
 # A background session saves its options, including this path, so it must outlive the turn.
 MCP_FILE = CONFIG_FILE.parent / "duet-lite-mcp-readonly.json"
 BG_POLL_SECS = 5
@@ -364,6 +366,10 @@ def do_turn(turn: dict) -> None:
     log(f"turn {s['id']} started: {s['name']} [{s['workspace']}] {len(msgs)} message(s)")
     try:
         ok, reply, started = run_turn(s, msgs)
+    except FileNotFoundError as e:
+        reply = ("Claude Code is not on this Mac's PATH. Run lite/mac/install.sh again."
+                 if e.filename == CLAUDE else f"The Mac runner hit an error: {e}")
+        ok, started = False, conversation_exists(s["claude_id"])
     except Exception as e:  # never leave a session stuck in busy
         ok, reply, started = False, f"The Mac runner hit an error: {e}", conversation_exists(s["claude_id"])
     call("POST", f"turns/{s['id']}/finish", {"ok": ok, "reply": reply, "started": started})

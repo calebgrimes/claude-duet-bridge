@@ -22,6 +22,7 @@ jobs:
           python-version: "3.12"
       - run: python3 -m unittest discover -s mac/tests
       - run: python3 -m unittest discover -s lite/mac/tests
+      - run: python3 -m unittest discover -s native
 
   worker-tests:
     runs-on: ubuntu-latest
