@@ -1,0 +1,77 @@
+{
+  "checked": "2026-12-27",
+  "features": [
+    {
+      "id": "chat-with-session",
+      "job": "Talk to a Claude Code session while you chat with Duet",
+      "bridge": "`duet-code` windows, `list_sessions`, `send_message`",
+      "state": "NATIVE",
+      "since": "2026-12-27",
+      "native": "Turn on [Remote Control](https://code.claude.com/docs/en/remote-control) in a normal `claude` window, then ask Duet.",
+      "proof": "Read, not tested by us: [Anthropic's help page](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet), and a user's report in [issue 20](../../issues/20)."
+    },
+    {
+      "id": "start-from-chat",
+      "job": "Start a Claude Code session from a Duet chat",
+      "bridge": "`start_session`",
+      "state": "NATIVE",
+      "since": "2026-12-27",
+      "native": "Ask Duet to start one. The help page does not say if it runs on your computer.",
+      "proof": "Read, not tested by us: Anthropic's help page. Duet told the maintainer that the person must press Start."
+    },
+    {
+      "id": "read-folder-in-chat",
+      "job": "Read a file on your Mac while you chat",
+      "bridge": "`start_session` in read mode",
+      "state": "NATIVE",
+      "since": "2026-12-27",
+      "native": "Add the folder in [Claude Duet for Mac](https://support.claude.com/en/articles/18942477-install-and-use-claude-duet-for-mac). It needs Apple silicon and macOS 26.5 or later. For Windows, an older Mac, or source code folders, use the bridge.",
+      "proof": "Tested on 2026-12-24: it worked."
+    },
+    {
+      "id": "read-unattended",
+      "job": "Read your computer on a schedule, with nobody there",
+      "bridge": "`start_session` from a routine",
+      "state": "KEEP",
+      "since": "2026-12-27",
+      "native": "Not yet. Scheduled tasks do not get the folder tool.",
+      "proof": "Duet quoted this rule of its file tool on 2026-12-24. We did not run a scheduled read. Our own routines read through the bridge in December 2026."
+    },
+    {
+      "id": "session-unattended",
+      "job": "Start or message a Claude Code session on a schedule, with nobody there",
+      "bridge": "`start_session` and `send_message` from a routine",
+      "state": "KEEP",
+      "since": "2026-12-27",
+      "native": "Not yet. A scheduled task has no tool to start a session on your computer or to message one.",
+      "proof": "Duet read the tool list of its own scheduled run on 2026-12-27. Our own routines start sessions through the bridge."
+    },
+    {
+      "id": "code-messages-duet",
+      "job": "Let Claude Code or a script message Duet first",
+      "bridge": "`tell`, `send_to_duet`, `leave_note` (Lite)",
+      "state": "KEEP",
+      "since": "2026-12-27",
+      "native": "We know of no built-in way.",
+      "proof": "Not in Anthropic's help pages on 2026-12-27."
+    },
+    {
+      "id": "one-shot-jobs",
+      "job": "Send a one-shot job",
+      "bridge": "`send_job`, `get_job`, `list_jobs`, `cancel_job`",
+      "state": "REPLACED",
+      "since": "2026-12-27",
+      "native": "Use `start_session` in this bridge.",
+      "proof": "Sessions do the same work and can continue."
+    },
+    {
+      "id": "text-relay",
+      "job": "Relay iPhone texts to Duet (Lite, optional)",
+      "bridge": "`/phone/text`, `texts_to_answer`, `mark_texts_handled`",
+      "state": "ENDING",
+      "since": "2026-12-27",
+      "native": "No replacement.",
+      "proof": "The maintainer stopped using it on 2026-12-24. It lets other people's text into your Duet."
+    }
+  ]
+}

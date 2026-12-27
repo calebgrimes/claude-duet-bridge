@@ -204,11 +204,11 @@ await bridge("messages", { method: "POST", body: JSON.stringify({ body: "Code sa
 const inbox = await tool("read_messages");
 check("Code can message Duet outside any session",
   Array.isArray(inbox.data) && inbox.data.some((m) => m.body === "Code says hi first." && m.session_id === null), JSON.stringify(inbox));
-const left = await tool("leave_note", { text: "Scholarships: test\nCloud task says hi." });
+const left = await tool("leave_note", { text: "Cloud task: test\nCloud task says hi." });
 check("a cloud task can leave Duet a note", !left.error && String(left.data?.left ?? "").startsWith("msg-"), JSON.stringify(left));
 const cloudNote = await tool("read_messages");
 check("Duet reads the cloud note outside any session",
-  Array.isArray(cloudNote.data) && cloudNote.data.some((m) => m.body.startsWith("Scholarships: test") && m.session_id === null), JSON.stringify(cloudNote));
+  Array.isArray(cloudNote.data) && cloudNote.data.some((m) => m.body.startsWith("Cloud task: test") && m.session_id === null), JSON.stringify(cloudNote));
 check("leave_note needs text", (await tool("leave_note", {})).error === true);
 const empty = await tool("read_messages");
 check("notes are marked read", empty.data === "No new messages.", JSON.stringify(empty));

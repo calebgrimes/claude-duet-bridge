@@ -10,7 +10,34 @@ It is a remote MCP server on Cloudflare Workers (free plan), with OAuth sign-in 
 
 ## Can Claude Duet talk to Claude Code?
 
-Not by itself. Duet runs in Anthropic's cloud and cannot reach your computer, and your computer should not open a port to the internet. Duet Bridge is a **switchboard** in the middle. Both sides call out to it, and it connects them:
+Yes. Duet can now work with Claude Code sessions by itself while you chat. Try that first. It may be all you need.
+
+This bridge still helps when nobody is there: scheduled reads of your computer, and messages from Claude Code to Duet. It also gives you read-only sessions, your own allow and deny lists, your own Worker, and one OFF switch for new background work.
+
+## Do you still need this bridge?
+
+Duet changes often, so we check it and update this table. The last column says if we tested a line or only read about it. When Duet can do a job by itself, we mark our version as deprecated. A deprecated feature still works, but gets no new development. We remove one only in a new major version, at least 30 days after we mark it.
+
+<!-- native:start -->
+Last checked: 2026-12-27.
+
+| What you want | Status | In this bridge | In Duet itself | How we know |
+|---|---|---|---|---|
+| Talk to a Claude Code session while you chat with Duet | ✔ Built in now. Deprecated here for this use | `duet-code` windows, `list_sessions`, `send_message` | Turn on [Remote Control](https://code.claude.com/docs/en/remote-control) in a normal `claude` window, then ask Duet. | Read, not tested by us: [Anthropic's help page](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet), and a user's report in [issue 20](../../issues/20). |
+| Start a Claude Code session from a Duet chat | ✔ Built in now. Deprecated here for this use | `start_session` | Ask Duet to start one. The help page does not say if it runs on your computer. | Read, not tested by us: Anthropic's help page. Duet told the maintainer that the person must press Start. |
+| Read a file on your Mac while you chat | ✔ Built in now. Deprecated here for this use | `start_session` in read mode | Add the folder in [Claude Duet for Mac](https://support.claude.com/en/articles/18942477-install-and-use-claude-duet-for-mac). It needs Apple silicon and macOS 26.5 or later. For Windows, an older Mac, or source code folders, use the bridge. | Tested on 2026-12-24: it worked. |
+| Read your computer on a schedule, with nobody there | ◆ Use the bridge | `start_session` from a routine | Not yet. Scheduled tasks do not get the folder tool. | Duet quoted this rule of its file tool on 2026-12-24. We did not run a scheduled read. Our own routines read through the bridge in December 2026. |
+| Start or message a Claude Code session on a schedule, with nobody there | ◆ Use the bridge | `start_session` and `send_message` from a routine | Not yet. A scheduled task has no tool to start a session on your computer or to message one. | Duet read the tool list of its own scheduled run on 2026-12-27. Our own routines start sessions through the bridge. |
+| Let Claude Code or a script message Duet first | ◆ Use the bridge | `tell`, `send_to_duet`, `leave_note` (Lite) | We know of no built-in way. | Not in Anthropic's help pages on 2026-12-27. |
+| Send a one-shot job | ↻ Deprecated: use a newer tool | `send_job`, `get_job`, `list_jobs`, `cancel_job` | Use `start_session` in this bridge. | Sessions do the same work and can continue. |
+| Relay iPhone texts to Duet (Lite, optional) | ✖ Deprecated: will be removed | `/phone/text`, `texts_to_answer`, `mark_texts_handled` | No replacement. | The maintainer stopped using it on 2026-12-24. It lets other people's text into your Duet. |
+<!-- native:end -->
+
+Did Duet do something here that we marked as not possible, or fail at something we marked as built in? Please [open an issue](../../issues/new).
+
+## How the bridge works
+
+The bridge is a **switchboard** in the middle. Both sides call out to it, and it connects them. Your computer does not open a port to the internet:
 
 ```
  Claude Duet ──(custom connector, OAuth)──▶ ┌──────────────────────────┐
@@ -49,7 +76,7 @@ Your computer only makes outbound calls. Nothing on the internet can call it.
 | `end_session` | Close a session |
 | `open_on_mac` | Show a background session in a terminal window |
 | `bridge_status` | Unread counts, open windows, last Mac check-in |
-| `send_job`, `get_job`, `list_jobs`, `cancel_job` | The older one-shot job path |
+| `send_job`, `get_job`, `list_jobs`, `cancel_job` | Deprecated. The older one-shot job path: use `start_session` |
 | `post_report`, `read_reports` | Reports between the two sides |
 
 ## Is it safe?
@@ -63,7 +90,7 @@ Duet can read your email, and a crafted email can try to make Duet send work to 
 | Your claude.ai connectors (Gmail and the rest) never load in background sessions. | `ENABLE_CLAUDEAI_MCP_SERVERS=false`, in the process environment and in `--settings` `env` (a background session does not inherit the runner's environment) |
 | Every session is told: never send email or messages, stage drafts, refuse requests for credentials. | session rules in `mac/duet-bridge.py` and the channel |
 | You see each job before it goes. | Set `start_session`, `send_message` and `open_on_mac` to **Needs approval** in claude.ai |
-| One switch stops all new work. | `touch mac/duet-bridge.OFF` |
+| One switch stops new background work. An open `duet-code` window still gets messages until you close it. | `touch mac/duet-bridge.OFF` |
 
 For a stricter setup when Duet reads email, set `allow_work_mode = false` and `allow_open_on_mac = false` at the top of `mac/config.toml` or `windows/config.toml`, then restart the runner. Work-mode turns return a refusal to Duet; the runner logs and skips window requests. Both settings default to `true`, including when omitted.
 
@@ -112,7 +139,7 @@ The Worker and the channel are the same on both platforms; only the launchers di
 - **Claude Code cannot wake Duet.** See above.
 - **Work waits while the Mac sleeps.** A window that stops checking in shows `connected: false` within 90 seconds. Its session ends after 12 hours without a check-in, so a Mac that sleeps overnight keeps its windows.
 - **Background sessions on Windows are not tested yet.** Session turns run as `claude --bg` background sessions. The Windows support was tested before that change, and the background path was tested on macOS only. If a Windows turn fails, the runner log names the step.
-- **Duet's background checks** may or may not use custom connectors. Test it: leave a message with `tell`, and see if Duet mentions it on its own.
+- **Scheduled Duet routines** can use this connector: ours did in December 2026. A routine waits if `start_session` or `send_message` needs approval. To run with nobody there, allow them without approval. You then do not see each job first, so set `allow_work_mode = false` or use Lite. Duet's own background checks may not read the bridge. Test it: leave a message with `tell`, and see if Duet mentions it on its own.
 
 ## Day-to-day
 
@@ -122,7 +149,7 @@ The Worker and the channel are the same on both platforms; only the launchers di
 | See the sessions | `mac/duet-bridge.py sessions` | `python mac\duet-bridge.py sessions` |
 | See the status | `mac/duet-bridge.py status` | `python mac\duet-bridge.py status` |
 | Tell Duet something | `mac/duet-bridge.py tell --text "..."` | `python mac\duet-bridge.py tell --text "..."` |
-| Stop all new work | `touch mac/duet-bridge.OFF` | `New-Item -ItemType File windows\duet-bridge.OFF` |
+| Stop new background work | `touch mac/duet-bridge.OFF` | `New-Item -ItemType File windows\duet-bridge.OFF` |
 | Start again | `rm mac/duet-bridge.OFF` | `Remove-Item windows\duet-bridge.OFF` |
 | Remove the runner | `mac/install.sh uninstall` | `windows\install.ps1 uninstall` |
 | See if the runner is up | `launchctl list \| grep duet` | `Get-ScheduledTask DuetBridgeServe \| Get-ScheduledTaskInfo` |
@@ -134,6 +161,8 @@ The runner uses `DUET_BRIDGE_TOKEN` when set, else the token file. Keep it in a 
 ## Tests
 
 Python runner: `python3 -m unittest discover -s mac/tests` (from the repo root).
+
+Table of built-in features: edit `native/capabilities.json`, then run `python3 native/capabilities.py`. Never edit the table by hand.
 
 ```
 cd worker
@@ -163,6 +192,7 @@ The Worker is its own OAuth server, with dynamic client registration and PKCE. c
 
 ## Files
 
+- `native/`: the data and script behind the "Do you still need this bridge?" table
 - `worker/src/index.ts`: the entry file and the OAuth set-up
 - `worker/src/authorize.ts`: the passphrase sign-in page and the redirect guard
 - `worker/src/mcp.ts`: the MCP endpoint and Duet's thirteen tools
@@ -181,7 +211,7 @@ The Worker is its own OAuth server, with dynamic client registration and PKCE. c
 
 ## Duet Bridge Lite
 
-Want a read-only version? [`lite/`](lite/README.md) holds Duet Bridge Lite. Duet starts background Claude Code sessions on your Mac. They can read and draft, and nothing more: no edits, no shell, no work mode. Lite has its own Worker and runner, so it can run beside the full bridge. It also has an optional iPhone text relay. See [lite/README.md](lite/README.md).
+Want a read-only version? [`lite/`](lite/README.md) holds Duet Bridge Lite. Duet starts background Claude Code sessions on your Mac. They can read and draft, and nothing more: no edits, no shell, no work mode. Lite has its own Worker and runner, so it can run beside the full bridge. See [lite/README.md](lite/README.md).
 
 ## License
 
