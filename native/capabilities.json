@@ -7,8 +7,8 @@
       "bridge": "`duet-code` windows, `list_sessions`, `send_message`",
       "state": "NATIVE",
       "since": "2026-12-27",
-      "native": "Turn on [Remote Control](https://code.claude.com/docs/en/remote-control) in the session, then ask Duet.",
-      "proof": "[Anthropic's help page](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet) says so, and a user confirmed it in [issue 20](../../issues/20)."
+      "native": "Turn on [Remote Control](https://code.claude.com/docs/en/remote-control) in a normal `claude` window, then ask Duet.",
+      "proof": "Read, not tested by us: [Anthropic's help page](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet), and a user's report in [issue 20](../../issues/20)."
     },
     {
       "id": "start-from-chat",
@@ -16,8 +16,8 @@
       "bridge": "`start_session`",
       "state": "NATIVE",
       "since": "2026-12-27",
-      "native": "Ask Duet to start one. You press Start.",
-      "proof": "Anthropic's help page says so. Duet described the same tool to the maintainer on 2026-12-27."
+      "native": "Ask Duet to start one. The help page does not say if it runs on your computer.",
+      "proof": "Read, not tested by us: Anthropic's help page. Duet told the maintainer that the person must press Start."
     },
     {
       "id": "read-folder-in-chat",
@@ -25,8 +25,8 @@
       "bridge": "`start_session` in read mode",
       "state": "NATIVE",
       "since": "2026-12-27",
-      "native": "Add the folder in Claude Duet for Mac, under Settings > This Mac. It refuses system and source code folders.",
-      "proof": "Test passed on 2026-12-24."
+      "native": "Add the folder in [Claude Duet for Mac](https://support.claude.com/en/articles/18942477-install-and-use-claude-duet-for-mac). It needs Apple silicon and macOS 26.5 or later. For Windows, an older Mac, or source code folders, use the bridge.",
+      "proof": "Tested on 2026-12-24: it worked."
     },
     {
       "id": "read-unattended",
@@ -35,7 +35,7 @@
       "state": "KEEP",
       "since": "2026-12-27",
       "native": "Not yet. Scheduled tasks do not get the folder tool.",
-      "proof": "Test failed on 2026-12-24."
+      "proof": "Duet quoted this rule of its file tool on 2026-12-24. We did not run a scheduled read. Our own routines read through the bridge in December 2026."
     },
     {
       "id": "session-unattended",
@@ -44,7 +44,7 @@
       "state": "KEEP",
       "since": "2026-12-27",
       "native": "Not yet. A scheduled task has no tool to start a session on your computer or to message one.",
-      "proof": "Duet read the tool list of its own scheduled run on 2026-12-27."
+      "proof": "Duet read the tool list of its own scheduled run on 2026-12-27. Our own routines start sessions through the bridge."
     },
     {
       "id": "code-messages-duet",

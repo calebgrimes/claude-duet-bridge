@@ -44,7 +44,7 @@ export function tools(workspaces: string[]) {
     {
       name: "get_job",
       title: "Read a job",
-      description: "Deprecated, use start_session. Read one job: its status and, when it is done, Claude Code's full answer.",
+      description: "Only for jobs made with send_job (deprecated). Read one job: its status and, when it is done, Claude Code's full answer.",
       inputSchema: {
         type: "object",
         properties: { id: { type: "string", description: "The job id from send_job or list_jobs." } },
@@ -56,7 +56,7 @@ export function tools(workspaces: string[]) {
     {
       name: "list_jobs",
       title: "List jobs",
-      description: "Deprecated, use start_session. List recent jobs, newest first, without their full answers.",
+      description: "Only for jobs made with send_job (deprecated). List recent jobs, newest first, without their full answers.",
       inputSchema: {
         type: "object",
         properties: {
@@ -70,7 +70,7 @@ export function tools(workspaces: string[]) {
     {
       name: "cancel_job",
       title: "Cancel a job",
-      description: "Deprecated, use start_session. Cancel a job that is still queued. A job that already started cannot be cancelled.",
+      description: "Only for jobs made with send_job (deprecated). Cancel a job that is still queued. A job that already started cannot be cancelled.",
       inputSchema: {
         type: "object",
         properties: { id: { type: "string" } },

@@ -45,8 +45,8 @@ def render(data: dict) -> str:
 
 
 def updated(readme: str, block: str) -> str:
-    if readme.count(START) != 1 or readme.count(END) != 1:
-        raise ValueError("README.md needs one start mark and one end mark")
+    if readme.count(START) != 1 or readme.count(END) != 1 or readme.index(END) < readme.index(START):
+        raise ValueError("README.md needs one start mark, then one end mark")
     return readme[:readme.index(START)] + block + readme[readme.index(END) + len(END):]
 
 
@@ -57,7 +57,7 @@ def main() -> int:
         if new != old:
             print("README.md does not match native/capabilities.json. Run: python3 native/capabilities.py")
         return int(new != old)
-    README.write_text(new, encoding="utf-8")
+    README.write_text(new, encoding="utf-8", newline="\n")
     return 0
 
 
