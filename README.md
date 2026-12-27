@@ -139,7 +139,7 @@ The Worker and the channel are the same on both platforms; only the launchers di
 - **Claude Code cannot wake Duet.** See above.
 - **Work waits while the Mac sleeps.** A window that stops checking in shows `connected: false` within 90 seconds. Its session ends after 12 hours without a check-in, so a Mac that sleeps overnight keeps its windows.
 - **Background sessions on Windows are not tested yet.** Session turns run as `claude --bg` background sessions. The Windows support was tested before that change, and the background path was tested on macOS only. If a Windows turn fails, the runner log names the step.
-- **Scheduled Duet routines** can use this connector: ours did in December 2026. Set the read tools to run without approval, or the routine waits for you. Duet's own background checks may not read the bridge. Test it: leave a message with `tell`, and see if Duet mentions it on its own.
+- **Scheduled Duet routines** can use this connector: ours did in December 2026. A routine waits if `start_session` or `send_message` needs approval. To run with nobody there, allow them without approval. You then do not see each job first, so set `allow_work_mode = false` or use Lite. Duet's own background checks may not read the bridge. Test it: leave a message with `tell`, and see if Duet mentions it on its own.
 
 ## Day-to-day
 
