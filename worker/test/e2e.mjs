@@ -302,6 +302,9 @@ const rlist = await tool("list_sessions");
 const rrow = Array.isArray(rlist.data) ? rlist.data.find((s) => s.id === rsid) : null;
 check("the Mac has 3 messages waiting, not 5", rrow?.waiting_for_code === 3, JSON.stringify(rrow));
 await tool("end_session", { session_id: rsid });
+const s3 = await tool("start_session", { name: "Repeat test", message: "Once only.", request_id: rq });
+check("a repeated start_session of an ended session says it ended",
+  s3.data?.session?.status === "ended" && String(s3.data?.note).includes("has ended"), JSON.stringify(s3.data));
 
 // ---- lockout (skipped when leaving jobs, so the store stays usable for another run) ----
 if (!process.env.LEAVE_JOBS) {
