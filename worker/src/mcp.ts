@@ -97,7 +97,7 @@ async function callTool(env: Env, name: string, args: Record<string, unknown>) {
       const replies = ms ? await box.waitForDuet(session.id, ms, true, 20) : [];
       // A retry can return a session that was ended since the first call. The Mac never claims an ended session.
       const note = session.status === "ended"
-        ? "That session has ended and takes no new work. Start a new session with a new request_id if you still need it."
+        ? "That session has ended and takes no new work. If a turn had already started, its answer can still arrive: call read_messages with this session_id first. If you still need the work, start a new session with a new request_id."
         : replies.length ? undefined : "The Mac will answer in its next turn. Call read_messages with this session_id.";
       return text({ session: view(session), repeat, replies, note });
     }
