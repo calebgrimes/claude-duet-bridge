@@ -230,6 +230,16 @@ const rlist = await tool("list_sessions");
 const rrow = Array.isArray(rlist.data) ? rlist.data.find((s) => s.id === rsid) : null;
 check("the Mac has 3 messages waiting, not 5", rrow?.waiting_for_code === 3, JSON.stringify(rrow));
 
+// ---- a retry of a start whose session was ended in between must not claim work is coming ----
+const rqe = `rq-end-${Date.now()}`;
+const se1 = await tool("start_session", { name: "Ended retry", message: "Will be ended.", request_id: rqe });
+const seid = se1.data?.session?.id;
+await tool("end_session", { session_id: seid });
+const se2 = await tool("start_session", { name: "Ended retry", message: "Will be ended.", request_id: rqe });
+check("a retried start whose session has ended says so",
+  se2.data?.session?.status === "ended" && typeof se2.data?.note === "string" && se2.data.note.includes("ended"),
+  JSON.stringify(se2.data));
+
 // ---- leave a session for the Mac-side test (bin/duet-bridge-lite.py serve) ----
 // ---- the iPhone door: texts in, Duet reads them, Duet marks them handled ----
 const phone = (body, key = PHONE) => fetch(`${BASE}/phone/text`, {
