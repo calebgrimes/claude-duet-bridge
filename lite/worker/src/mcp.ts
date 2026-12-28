@@ -215,7 +215,18 @@ async function callTool(env: Env, name: string, args: Record<string, unknown>) {
       const ms = wait(args);
       const { session, repeat } = await box.startHeadless(str(args, "name"), workspace, str(args, "message"), rid(args));
       const replies = ms ? await box.waitForDuet(session.id, ms, true, 20) : [];
-      return text({ session: view(session), repeat, replies, note: replies.length ? undefined : "The Mac will answer in its next turn. Call read_messages with this session_id." });
+      // A retry can land on a session that was ended since the first call: the
+      // Mac never claims ended sessions, so the default note would promise an
+      // answer that can never come.
+      const ended = session.status === "ended";
+      return text({
+        session: view(session),
+        repeat,
+        replies,
+        note: ended
+          ? "That session has ended; the Mac will not run it. Start a new session with a new request_id if you still need the work."
+          : replies.length ? undefined : "The Mac will answer in its next turn. Call read_messages with this session_id.",
+      });
     }
     case "send_message": {
       const id = str(args, "session_id");
